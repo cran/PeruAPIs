@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>PeruAPIs: Access Peruvian Data via Public APIs and Curated Datasets</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">PeruAPIs: Access Peruvian Data via Public
+APIs and Curated Datasets</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(PeruAPIs)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; Adjuntando el paquete: &#39;dplyr&#39;</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt; The following objects are masked from &#39;package:stats&#39;:</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt;     filter, lag</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt; The following objects are masked from &#39;package:base&#39;:</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt;     intersect, setdiff, setequal, union</span></span></code></pre></div>
+<div id="introduction" class="section level1">
+<h1>Introduction</h1>
+<p>The <code>PeruAPIs</code> package provides a unified interface to
+access open data from the <strong>World Bank API</strong>,
+<strong>Nager.Date API</strong>, and the <strong>REST Countries
+API</strong>, with a focus on <strong>Peru</strong>. It allows users to
+retrieve up-to-date or historical information on topics such as economic
+indicators, demographics, national holidays, and key geopolitical
+details.</p>
+<p>In addition to API-access functions, the package includes a curated
+collection of open datasets related to <strong>Peru</strong>. These
+datasets cover a wide range of topics including administrative
+divisions, electoral data, demographics, biodiversity and educational
+classifications.</p>
+<p><code>PeruAPIs</code> is designed to support users working with data
+related to <strong>Peru</strong> by integrating international RESTful
+APIs with structured and reliable datasets from public, academic, and
+government sources into a single, easy-to-use R package. This makes the
+package a valuable tool for <strong>reproducible research, teaching, and
+policy analysis</strong>.</p>
+<div id="functions-for-peruapis" class="section level2">
+<h2>Functions for PeruAPIs</h2>
+<p>The <code>PeruAPIs</code> package provides several core functions to
+access real-time and structured information about <strong>Peru</strong>
+from public APIs such as the <strong>World Bank API</strong>,
+<strong>Nager.Date</strong>, and the <strong>REST Countries
+API</strong>.</p>
+<p>Below is a list of the main functions included in the package:</p>
+<ul>
+<li><p><code>get_peru_child_mortality()</code>: Get Peru’s Under-5
+Mortality Rate data from the World Bank.</p></li>
+<li><p><code>get_peru_cpi()</code>: Get Peru’s Consumer Price Index
+(2010 = 100) data from the World Bank.</p></li>
+<li><p><code>get_peru_energy_use()</code>: Get Peru’s Energy Use (kg of
+oil equivalent per capita) data from the World Bank.</p></li>
+<li><p><code>get_peru_gdp()</code>: Get Peru’s GDP (current US$) data
+from the World Bank.</p></li>
+<li><p><code>get_peru_holidays()</code>: Get official public holidays in
+Peru for a given year, e.g.,
+<code>get_peru_holidays(2025)</code>.</p></li>
+<li><p><code>get_peru_hospital_beds()</code>: Get Peru’s Hospital Beds
+(per 1,000 people) data from the World Bank.</p></li>
+<li><p><code>get_peru_literacy_rate()</code>: Get Peru’s Adult Literacy
+Rate data from the World Bank.</p></li>
+<li><p><code>get_peru_life_expectancy()</code>: Get Peru’s Life
+Expectancy at Birth data from the World Bank.</p></li>
+<li><p><code>get_peru_population()</code>: Get Peru’s Total Population
+data from the World Bank.</p></li>
+<li><p><code>get_peru_unemployment()</code>: Get Peru’s Total
+Unemployment Rate data from the World Bank.</p></li>
+<li><p><code>get_country_info_pe()</code>: Get key country information
+for Peru.</p></li>
+<li><p><code>view_datasets_PeruAPIs()</code>: View available curated
+datasets included in PeruAPIs.</p></li>
+</ul>
+<p>These functions allow users to access high-quality and structured
+information on <strong>Peru</strong>, which can be combined with tools
+like <strong>dplyr</strong> and <strong>ggplot2</strong> to support a
+wide range of data analysis, visualization, and research tasks. In the
+following sections, you’ll find examples on how to work with
+<code>PeruAPIs</code> in practical scenarios.</p>
+<div id="perus-gdp-current-us-from-world-bank-2022---2017" class="section level3">
+<h3>Peru’s GDP (Current US$) from World Bank 2022 - 2017</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>peru_gdp <span class="ot">&lt;-</span> <span class="fu">head</span>(<span class="fu">get_peru_gdp</span>())</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">print</span>(peru_gdp)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 × 5</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt;   indicator         country  year         value value_label    </span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;             &lt;chr&gt;   &lt;int&gt;         &lt;dbl&gt; &lt;chr&gt;          </span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; 1 GDP (current US$) Peru     2022 246065570308. 246,065,570,308</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; 2 GDP (current US$) Peru     2021 226328766460. 226,328,766,460</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; 3 GDP (current US$) Peru     2020 201409694756. 201,409,694,756</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; 4 GDP (current US$) Peru     2019 228346006004. 228,346,006,004</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; 5 GDP (current US$) Peru     2018 222597009739. 222,597,009,739</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt; 6 GDP (current US$) Peru     2017 211007984081. 211,007,984,081</span></span></code></pre></div>
+</div>
+<div id="perus-life-expectancy-at-birth-from-world-bank-2022---2017" class="section level3">
+<h3>Peru’s Life Expectancy at Birth from World Bank 2022 - 2017</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>peru_life_expectancy <span class="ot">&lt;-</span> <span class="fu">head</span>(<span class="fu">get_peru_life_expectancy</span>())</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">print</span>(peru_life_expectancy)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 × 4</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt;   indicator                               country  year value</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;                                   &lt;chr&gt;   &lt;int&gt; &lt;dbl&gt;</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; 1 Life expectancy at birth, total (years) Peru     2022  76.8</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; 2 Life expectancy at birth, total (years) Peru     2021  71.6</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; 3 Life expectancy at birth, total (years) Peru     2020  73.8</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; 4 Life expectancy at birth, total (years) Peru     2019  76.3</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; 5 Life expectancy at birth, total (years) Peru     2018  76.0</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; 6 Life expectancy at birth, total (years) Peru     2017  76.0</span></span></code></pre></div>
+</div>
+<div id="perus-total-population-from-world-bank-2022---2017" class="section level3">
+<h3>Peru’s Total Population from World Bank 2022 - 2017</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>peru_population <span class="ot">&lt;-</span> <span class="fu">head</span>(<span class="fu">get_peru_population</span>())</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">print</span>(peru_population)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 × 5</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt;   indicator         country  year    value value_label</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;             &lt;chr&gt;   &lt;int&gt;    &lt;int&gt; &lt;chr&gt;      </span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; 1 Population, total Peru     2022 33475438 33,475,438 </span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; 2 Population, total Peru     2021 33155882 33,155,882 </span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 3 Population, total Peru     2020 32838579 32,838,579 </span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; 4 Population, total Peru     2019 32449303 32,449,303 </span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; 5 Population, total Peru     2018 31897584 31,897,584 </span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; 6 Population, total Peru     2017 31324637 31,324,637</span></span></code></pre></div>
+</div>
+</div>
+<div id="relationship-between-blank-votes-and-human-development-index-in-peru" class="section level2">
+<h2>Relationship between Blank Votes and Human Development Index in
+Peru</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co"># Example of scatter plot: Relationship between Blank Votes and HDI</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>peru_blank_votes_df <span class="sc">%&gt;%</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> votes, <span class="at">y =</span> HDI)) <span class="sc">+</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">&quot;steelblue&quot;</span>, <span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;lm&quot;</span>, <span class="at">se =</span> <span class="cn">TRUE</span>, <span class="at">color =</span> <span class="st">&quot;darkred&quot;</span>, <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>) <span class="sc">+</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Relationship between Blank Votes and Human Development Index (HDI) in Peru&quot;</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Proportion of Blank Votes&quot;</span>,</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Human Development Index (HDI)&quot;</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="dataset-suffixes" class="section level2">
+<h2>Dataset Suffixes</h2>
+<p>Each dataset in <code>PeruAPIs</code> is labeled with a
+<em>suffix</em> to indicate its structure and type:</p>
+<ul>
+<li><p><code>_df</code>: A standard data frame.</p></li>
+<li><p><code>_tbl_df</code>: A tibble data frame object.</p></li>
+</ul>
+</div>
+<div id="datasets-included-in-peruapis" class="section level2">
+<h2>Datasets Included in PeruAPIs</h2>
+<p>In addition to API access functions, <code>PeruAPIs</code> provides a
+curated collection of open datasets focused on <strong>Peru</strong>.
+These preloaded datasets cover a wide range of topics including
+administrative divisions, electoral data, demographics, biodiversity,
+coastal geography, and educational classifications. The package supports
+reproducible research and teaching by integrating reliable international
+APIs with structured datasets from public, academic, and government
+sources.</p>
+<p>Below are some featured examples:</p>
+<ul>
+<li><p><strong>andean_migrants_health_df</strong>: A data frame
+containing health data from a random sample of Peruvians born in the
+Andes mountains, but who have since migrated to lower
+altitudes.</p></li>
+<li><p><strong>birds_peru_tbl_df</strong>: A tibble containing an
+updated list of bird species recorded in Peru, based on the most recent
+taxonomic revisions by the South American.</p></li>
+</ul>
+</div>
+<div id="conclusion" class="section level2">
+<h2>Conclusion</h2>
+<p>The <code>PeruAPIs</code> package offers a unified interface for
+accessing both real-time data from public APIs and a curated collection
+of structured datasets about <strong>Peru</strong>. Covering a wide
+range of topics from economic indicators, public holidays, and
+demographic statistics via international APIs, to detailed datasets on
+administrative divisions, elections, biodiversity and education,
+<code>PeruAPIs</code> provides users with reliable, structured, and
+high-quality data.</p>
+<p>Unlike tools that focus exclusively on API access,
+<code>PeruAPIs</code> integrates curated datasets that enrich the
+analytical possibilities, enabling a deeper exploration of Peru’s
+historical, social, environmental, and economic landscape.</p>
+<p>Designed to support reproducible research, education, policy
+analysis, and data journalism, the package empowers users to analyze and
+visualize Peru-focused data directly within R, leveraging tidy data
+formats, international APIs, and well-documented local datasets.</p>
+<div class="tocify-extend-page" data-unique="tocify-extend-page" style="height: 0;">
+
+</div>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
